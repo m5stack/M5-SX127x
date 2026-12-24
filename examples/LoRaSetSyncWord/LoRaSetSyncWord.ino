@@ -48,7 +48,8 @@ long lastSendTime = 0;     // time of last packet send
 void sendMessage(String outgoing);
 void onReceive(int packetSize);
 
-void setup() {
+void setup()
+{
     Serial.begin(115200);  // initialize serial
 
     Serial.println("LoRa Duplex - Set sync word");
@@ -64,12 +65,12 @@ void setup() {
     LoRa.setSignalBandwidth(LORA_BW);
     LoRa.setSpreadingFactor(LORA_SF);
 
-    LoRa.setSyncWord(
-        LORA_SYNC_WORD);  // ranges from 0-0xFF, default 0x34, see API docs
+    LoRa.setSyncWord(LORA_SYNC_WORD);  // ranges from 0-0xFF, default 0x34, see API docs
     Serial.println("LoRa init succeeded.");
 }
 
-void loop() {
+void loop()
+{
     if (millis() - lastSendTime > interval) {
         String message = "HeLoRa World! ";  // send a message
         message += msgCount;
@@ -84,14 +85,16 @@ void loop() {
     onReceive(LoRa.parsePacket());
 }
 
-void sendMessage(String outgoing) {
+void sendMessage(String outgoing)
+{
     LoRa.beginPacket();    // start packet
     LoRa.print(outgoing);  // add payload
     LoRa.endPacket();      // finish packet and send it
     msgCount++;            // increment message ID
 }
 
-void onReceive(int packetSize) {
+void onReceive(int packetSize)
+{
     if (packetSize == 0) return;  // if there's no packet, return
 
     // read packet header bytes:

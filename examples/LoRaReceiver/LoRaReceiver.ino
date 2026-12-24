@@ -22,7 +22,8 @@
 #define LORA_BW       125E3
 #define LORA_TX_POWER 17
 
-void setup() {
+void setup()
+{
     Serial.begin(115200);
 
     Serial.println("LoRa Receiver");
@@ -39,7 +40,8 @@ void setup() {
     LoRa.setSpreadingFactor(LORA_SF);
 }
 
-void loop() {
+void loop()
+{
     // try to parse packet
     int packetSize = LoRa.parsePacket();
     if (packetSize) {

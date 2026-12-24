@@ -27,7 +27,8 @@ int counter = 0;
 void onTxDone();
 boolean runEvery(unsigned long interval);
 
-void setup() {
+void setup()
+{
     Serial.begin(115200);
 
     Serial.println("LoRa Sender non-blocking Callback");
@@ -46,7 +47,8 @@ void setup() {
     LoRa.onTxDone(onTxDone);
 }
 
-void loop() {
+void loop()
+{
     if (runEvery(5000)) {  // repeat every 5000 millis
 
         Serial.print("Sending packet non-blocking: ");
@@ -62,11 +64,13 @@ void loop() {
     }
 }
 
-void onTxDone() {
+void onTxDone()
+{
     Serial.println("TxDone");
 }
 
-boolean runEvery(unsigned long interval) {
+boolean runEvery(unsigned long interval)
+{
     static unsigned long previousMillis = 0;
     unsigned long currentMillis         = millis();
     if (currentMillis - previousMillis >= interval) {

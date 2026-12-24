@@ -29,7 +29,8 @@
 #define LORA_BW       125E3
 #define LORA_TX_POWER 17
 
-void setup() {
+void setup()
+{
     Serial.begin(115200);  // initialize serial
     Serial.println("LoRa Dump Registers");
     SPI.begin(LORA_SCLK, LORA_MISO, LORA_MOSI, -1);  // SCK, MISO, MOSI, SS
@@ -47,5 +48,6 @@ void setup() {
     LoRa.dumpRegisters(Serial);
 }
 
-void loop() {
+void loop()
+{
 }

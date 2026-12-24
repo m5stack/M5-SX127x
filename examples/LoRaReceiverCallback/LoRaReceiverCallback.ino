@@ -24,7 +24,8 @@
 
 void onReceive(int packetSize);
 
-void setup() {
+void setup()
+{
     Serial.begin(115200);
 
     Serial.println("LoRa Receiver Callback");
@@ -50,11 +51,13 @@ void setup() {
     LoRa.receive();
 }
 
-void loop() {
+void loop()
+{
     // do nothing
 }
 
-void onReceive(int packetSize) {
+void onReceive(int packetSize)
+{
     // received a packet
     Serial.print("Received packet '");
 

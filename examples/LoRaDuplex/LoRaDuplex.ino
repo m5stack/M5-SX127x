@@ -46,7 +46,8 @@ int interval      = 2000;  // interval between sends
 void sendMessage(String outgoing);
 void onReceive(int packetSize);
 
-void setup() {
+void setup()
+{
     Serial.begin(115200);  // initialize serial
 
     Serial.println("LoRa Duplex");
@@ -65,7 +66,8 @@ void setup() {
     Serial.println("LoRa init succeeded.");
 }
 
-void loop() {
+void loop()
+{
     if (millis() - lastSendTime > interval) {
         String message = "HeLoRa World!";  // send a message
         sendMessage(message);
@@ -78,7 +80,8 @@ void loop() {
     onReceive(LoRa.parsePacket());
 }
 
-void sendMessage(String outgoing) {
+void sendMessage(String outgoing)
+{
     LoRa.beginPacket();             // start packet
     LoRa.write(destination);        // add destination address
     LoRa.write(localAddress);       // add sender address
@@ -89,7 +92,8 @@ void sendMessage(String outgoing) {
     msgCount++;                     // increment message ID
 }
 
-void onReceive(int packetSize) {
+void onReceive(int packetSize)
+{
     if (packetSize == 0) return;  // if there's no packet, return
 
     // read packet header bytes:

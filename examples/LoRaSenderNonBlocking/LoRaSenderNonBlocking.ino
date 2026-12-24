@@ -24,7 +24,8 @@
 
 int counter = 0;
 
-void setup() {
+void setup()
+{
     Serial.begin(115200);
 
     Serial.println("LoRa Sender non-blocking");
@@ -41,7 +42,8 @@ void setup() {
     LoRa.setSpreadingFactor(LORA_SF);
 }
 
-void loop() {
+void loop()
+{
     // wait until the radio is ready to send a packet
     while (LoRa.beginPacket() == 0) {
         Serial.print("waiting for radio ... ");

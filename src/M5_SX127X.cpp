@@ -83,12 +83,14 @@ M5_SX127X::M5_SX127X()
       _implicitHeaderMode(0),
       _onReceive(NULL),
       _onCadDone(NULL),
-      _onTxDone(NULL) {
+      _onTxDone(NULL)
+{
     // overide Stream timeout value
     setTimeout(0);
 }
 
-int M5_SX127X::begin(long frequency) {
+int M5_SX127X::begin(long frequency)
+{
 #if defined(ARDUINO_SAMD_MKRWAN1300) || defined(ARDUINO_SAMD_MKRWAN1310)
     pinMode(LORA_IRQ_DUMB, OUTPUT);
     digitalWrite(LORA_IRQ_DUMB, LOW);
@@ -155,7 +157,8 @@ int M5_SX127X::begin(long frequency) {
     return 1;
 }
 
-void M5_SX127X::end() {
+void M5_SX127X::end()
+{
     // put in sleep mode
     sleep();
 
@@ -163,11 +166,13 @@ void M5_SX127X::end() {
     _spi->end();
 }
 
-void M5_SX127X::setSPI(SPIClass* spi) {
+void M5_SX127X::setSPI(SPIClass* spi)
+{
     _spi = spi;
 }
 
-int M5_SX127X::beginPacket(int implicitHeader) {
+int M5_SX127X::beginPacket(int implicitHeader)
+{
     if (isTransmitting()) {
         return 0;
     }
@@ -188,9 +193,9 @@ int M5_SX127X::beginPacket(int implicitHeader) {
     return 1;
 }
 
-int M5_SX127X::endPacket(bool async) {
-    if ((async) && (_onTxDone))
-        writeRegister(REG_DIO_MAPPING_1, 0x40);  // DIO0 => TXDONE
+int M5_SX127X::endPacket(bool async)
+{
+    if ((async) && (_onTxDone)) writeRegister(REG_DIO_MAPPING_1, 0x40);  // DIO0 => TXDONE
 
     // put in TX mode
     writeRegister(REG_OP_MODE, MODE_LONG_RANGE_MODE | MODE_TX);
@@ -207,7 +212,8 @@ int M5_SX127X::endPacket(bool async) {
     return 1;
 }
 
-bool M5_SX127X::isTransmitting() {
+bool M5_SX127X::isTransmitting()
+{
     if ((readRegister(REG_OP_MODE) & MODE_TX) == MODE_TX) {
         return true;
     }
@@ -220,7 +226,8 @@ bool M5_SX127X::isTransmitting() {
     return false;
 }
 
-int M5_SX127X::parsePacket(int size) {
+int M5_SX127X::parsePacket(int size)
+{
     int packetLength = 0;
     int irqFlags     = readRegister(REG_IRQ_FLAGS);
 
@@ -235,8 +242,7 @@ int M5_SX127X::parsePacket(int size) {
     // clear IRQ's
     writeRegister(REG_IRQ_FLAGS, irqFlags);
 
-    if ((irqFlags & IRQ_RX_DONE_MASK) &&
-        (irqFlags & IRQ_PAYLOAD_CRC_ERROR_MASK) == 0) {
+    if ((irqFlags & IRQ_RX_DONE_MASK) && (irqFlags & IRQ_PAYLOAD_CRC_ERROR_MASK) == 0) {
         // received a packet
         _packetIndex = 0;
 
@@ -248,13 +254,11 @@ int M5_SX127X::parsePacket(int size) {
         }
 
         // set FIFO address to current RX address
-        writeRegister(REG_FIFO_ADDR_PTR,
-                      readRegister(REG_FIFO_RX_CURRENT_ADDR));
+        writeRegister(REG_FIFO_ADDR_PTR, readRegister(REG_FIFO_RX_CURRENT_ADDR));
 
         // put in standby mode
         idle();
-    } else if (readRegister(REG_OP_MODE) !=
-               (MODE_LONG_RANGE_MODE | MODE_RX_SINGLE)) {
+    } else if (readRegister(REG_OP_MODE) != (MODE_LONG_RANGE_MODE | MODE_RX_SINGLE)) {
         // not currently in RX mode
 
         // reset FIFO address
@@ -267,48 +271,51 @@ int M5_SX127X::parsePacket(int size) {
     return packetLength;
 }
 
-int M5_SX127X::packetRssi() {
+int M5_SX127X::packetRssi()
+{
     return (readRegister(REG_PKT_RSSI_VALUE) -
-            (_frequency < RF_MID_BAND_THRESHOLD ? RSSI_OFFSET_LF_PORT
-                                                : RSSI_OFFSET_HF_PORT));
+            (_frequency < RF_MID_BAND_THRESHOLD ? RSSI_OFFSET_LF_PORT : RSSI_OFFSET_HF_PORT));
 }
 
-float M5_SX127X::packetSnr() {
+float M5_SX127X::packetSnr()
+{
     return ((int8_t)readRegister(REG_PKT_SNR_VALUE)) * 0.25;
 }
 
-long M5_SX127X::packetFrequencyError() {
+long M5_SX127X::packetFrequencyError()
+{
     int32_t freqError = 0;
-    freqError = static_cast<int32_t>(readRegister(REG_FREQ_ERROR_MSB) & 0b111);
+    freqError         = static_cast<int32_t>(readRegister(REG_FREQ_ERROR_MSB) & 0b111);
     freqError <<= 8L;
     freqError += static_cast<int32_t>(readRegister(REG_FREQ_ERROR_MID));
     freqError <<= 8L;
     freqError += static_cast<int32_t>(readRegister(REG_FREQ_ERROR_LSB));
 
     if (readRegister(REG_FREQ_ERROR_MSB) & 0b1000) {  // Sign bit is on
-        freqError -= 524288;  // 0b1000'0000'0000'0000'0000
+        freqError -= 524288;                          // 0b1000'0000'0000'0000'0000
     }
 
     const float fXtal = 32E6;  // FXOSC: crystal oscillator (XTAL) frequency
                                // (2.5. Chip Specification, p. 14)
     const float fError =
-        ((static_cast<float>(freqError) * (1L << 24)) / fXtal) *
-        (getSignalBandwidth() / 500000.0f);  // p. 37
+        ((static_cast<float>(freqError) * (1L << 24)) / fXtal) * (getSignalBandwidth() / 500000.0f);  // p. 37
 
     return static_cast<long>(fError);
 }
 
-int M5_SX127X::rssi() {
-    return (readRegister(REG_RSSI_VALUE) - (_frequency < RF_MID_BAND_THRESHOLD
-                                                ? RSSI_OFFSET_LF_PORT
-                                                : RSSI_OFFSET_HF_PORT));
+int M5_SX127X::rssi()
+{
+    return (readRegister(REG_RSSI_VALUE) -
+            (_frequency < RF_MID_BAND_THRESHOLD ? RSSI_OFFSET_LF_PORT : RSSI_OFFSET_HF_PORT));
 }
 
-size_t M5_SX127X::write(uint8_t byte) {
+size_t M5_SX127X::write(uint8_t byte)
+{
     return write(&byte, sizeof(byte));
 }
 
-size_t M5_SX127X::write(const uint8_t* buffer, size_t size) {
+size_t M5_SX127X::write(const uint8_t* buffer, size_t size)
+{
     int currentLength = readRegister(REG_PAYLOAD_LENGTH);
 
     // check size
@@ -327,11 +334,13 @@ size_t M5_SX127X::write(const uint8_t* buffer, size_t size) {
     return size;
 }
 
-int M5_SX127X::available() {
+int M5_SX127X::available()
+{
     return (readRegister(REG_RX_NB_BYTES) - _packetIndex);
 }
 
-int M5_SX127X::read() {
+int M5_SX127X::read()
+{
     if (!available()) {
         return -1;
     }
@@ -341,7 +350,8 @@ int M5_SX127X::read() {
     return readRegister(REG_FIFO);
 }
 
-int M5_SX127X::peek() {
+int M5_SX127X::peek()
+{
     if (!available()) {
         return -1;
     }
@@ -358,11 +368,13 @@ int M5_SX127X::peek() {
     return b;
 }
 
-void M5_SX127X::flush() {
+void M5_SX127X::flush()
+{
 }
 
 #ifndef ARDUINO_SAMD_MKRWAN1300
-void M5_SX127X::onReceive(void (*callback)(int)) {
+void M5_SX127X::onReceive(void (*callback)(int))
+{
     _onReceive = callback;
 
     if (callback) {
@@ -370,8 +382,7 @@ void M5_SX127X::onReceive(void (*callback)(int)) {
 #ifdef SPI_HAS_NOTUSINGINTERRUPT
         SPI.usingInterrupt(digitalPinToInterrupt(_dio0));
 #endif
-        attachInterrupt(digitalPinToInterrupt(_dio0), M5_SX127X::onDio0Rise,
-                        RISING);
+        attachInterrupt(digitalPinToInterrupt(_dio0), M5_SX127X::onDio0Rise, RISING);
     } else {
         detachInterrupt(digitalPinToInterrupt(_dio0));
 #ifdef SPI_HAS_NOTUSINGINTERRUPT
@@ -380,7 +391,8 @@ void M5_SX127X::onReceive(void (*callback)(int)) {
     }
 }
 
-void M5_SX127X::onCadDone(void (*callback)(boolean)) {
+void M5_SX127X::onCadDone(void (*callback)(boolean))
+{
     _onCadDone = callback;
 
     if (callback) {
@@ -388,8 +400,7 @@ void M5_SX127X::onCadDone(void (*callback)(boolean)) {
 #ifdef SPI_HAS_NOTUSINGINTERRUPT
         SPI.usingInterrupt(digitalPinToInterrupt(_dio0));
 #endif
-        attachInterrupt(digitalPinToInterrupt(_dio0), M5_SX127X::onDio0Rise,
-                        RISING);
+        attachInterrupt(digitalPinToInterrupt(_dio0), M5_SX127X::onDio0Rise, RISING);
     } else {
         detachInterrupt(digitalPinToInterrupt(_dio0));
 #ifdef SPI_HAS_NOTUSINGINTERRUPT
@@ -398,7 +409,8 @@ void M5_SX127X::onCadDone(void (*callback)(boolean)) {
     }
 }
 
-void M5_SX127X::onTxDone(void (*callback)()) {
+void M5_SX127X::onTxDone(void (*callback)())
+{
     _onTxDone = callback;
 
     if (callback) {
@@ -406,8 +418,7 @@ void M5_SX127X::onTxDone(void (*callback)()) {
 #ifdef SPI_HAS_NOTUSINGINTERRUPT
         SPI.usingInterrupt(digitalPinToInterrupt(_dio0));
 #endif
-        attachInterrupt(digitalPinToInterrupt(_dio0), M5_SX127X::onDio0Rise,
-                        RISING);
+        attachInterrupt(digitalPinToInterrupt(_dio0), M5_SX127X::onDio0Rise, RISING);
     } else {
         detachInterrupt(digitalPinToInterrupt(_dio0));
 #ifdef SPI_HAS_NOTUSINGINTERRUPT
@@ -416,7 +427,8 @@ void M5_SX127X::onTxDone(void (*callback)()) {
     }
 }
 
-void M5_SX127X::receive(int size) {
+void M5_SX127X::receive(int size)
+{
     writeRegister(REG_DIO_MAPPING_1, 0x00);  // DIO0 => RXDONE
 
     if (size > 0) {
@@ -430,21 +442,25 @@ void M5_SX127X::receive(int size) {
     writeRegister(REG_OP_MODE, MODE_LONG_RANGE_MODE | MODE_RX_CONTINUOUS);
 }
 
-void M5_SX127X::channelActivityDetection(void) {
+void M5_SX127X::channelActivityDetection(void)
+{
     writeRegister(REG_DIO_MAPPING_1, 0x80);  // DIO0 => CADDONE
     writeRegister(REG_OP_MODE, MODE_LONG_RANGE_MODE | MODE_CAD);
 }
 #endif
 
-void M5_SX127X::idle() {
+void M5_SX127X::idle()
+{
     writeRegister(REG_OP_MODE, MODE_LONG_RANGE_MODE | MODE_STDBY);
 }
 
-void M5_SX127X::sleep() {
+void M5_SX127X::sleep()
+{
     writeRegister(REG_OP_MODE, MODE_LONG_RANGE_MODE | MODE_SLEEP);
 }
 
-void M5_SX127X::setTxPower(int level, int outputPin) {
+void M5_SX127X::setTxPower(int level, int outputPin)
+{
     if (PA_OUTPUT_RFO_PIN == outputPin) {
         // RFO
         if (level < 0) {
@@ -480,7 +496,8 @@ void M5_SX127X::setTxPower(int level, int outputPin) {
     }
 }
 
-void M5_SX127X::setFrequency(long frequency) {
+void M5_SX127X::setFrequency(long frequency)
+{
     _frequency = frequency;
 
     uint64_t frf = ((uint64_t)frequency << 19) / 32000000;
@@ -490,11 +507,13 @@ void M5_SX127X::setFrequency(long frequency) {
     writeRegister(REG_FRF_LSB, (uint8_t)(frf >> 0));
 }
 
-int M5_SX127X::getSpreadingFactor() {
+int M5_SX127X::getSpreadingFactor()
+{
     return readRegister(REG_MODEM_CONFIG_2) >> 4;
 }
 
-void M5_SX127X::setSpreadingFactor(int sf) {
+void M5_SX127X::setSpreadingFactor(int sf)
+{
     if (sf < 6) {
         sf = 6;
     } else if (sf > 12) {
@@ -509,13 +528,12 @@ void M5_SX127X::setSpreadingFactor(int sf) {
         writeRegister(REG_DETECTION_THRESHOLD, 0x0a);
     }
 
-    writeRegister(
-        REG_MODEM_CONFIG_2,
-        (readRegister(REG_MODEM_CONFIG_2) & 0x0f) | ((sf << 4) & 0xf0));
+    writeRegister(REG_MODEM_CONFIG_2, (readRegister(REG_MODEM_CONFIG_2) & 0x0f) | ((sf << 4) & 0xf0));
     setLdoFlag();
 }
 
-long M5_SX127X::getSignalBandwidth() {
+long M5_SX127X::getSignalBandwidth()
+{
     byte bw = (readRegister(REG_MODEM_CONFIG_1) >> 4);
 
     switch (bw) {
@@ -544,7 +562,8 @@ long M5_SX127X::getSignalBandwidth() {
     return -1;
 }
 
-void M5_SX127X::setSignalBandwidth(long sbw) {
+void M5_SX127X::setSignalBandwidth(long sbw)
+{
     int bw;
 
     if (sbw <= 7.8E3) {
@@ -569,15 +588,14 @@ void M5_SX127X::setSignalBandwidth(long sbw) {
         bw = 9;
     }
 
-    writeRegister(REG_MODEM_CONFIG_1,
-                  (readRegister(REG_MODEM_CONFIG_1) & 0x0f) | (bw << 4));
+    writeRegister(REG_MODEM_CONFIG_1, (readRegister(REG_MODEM_CONFIG_1) & 0x0f) | (bw << 4));
     setLdoFlag();
 }
 
-void M5_SX127X::setLdoFlag() {
+void M5_SX127X::setLdoFlag()
+{
     // Section 4.1.1.5
-    long symbolDuration =
-        1000 / (getSignalBandwidth() / (1L << getSpreadingFactor()));
+    long symbolDuration = 1000 / (getSignalBandwidth() / (1L << getSpreadingFactor()));
 
     // Section 4.1.1.6
     boolean ldoOn = symbolDuration > 16;
@@ -587,13 +605,15 @@ void M5_SX127X::setLdoFlag() {
     writeRegister(REG_MODEM_CONFIG_3, config3);
 }
 
-void M5_SX127X::setLdoFlagForced(const boolean ldoOn) {
+void M5_SX127X::setLdoFlagForced(const boolean ldoOn)
+{
     uint8_t config3 = readRegister(REG_MODEM_CONFIG_3);
     bitWrite(config3, 3, ldoOn);
     writeRegister(REG_MODEM_CONFIG_3, config3);
 }
 
-void M5_SX127X::setCodingRate4(int denominator) {
+void M5_SX127X::setCodingRate4(int denominator)
+{
     if (denominator < 5) {
         denominator = 5;
     } else if (denominator > 8) {
@@ -602,46 +622,54 @@ void M5_SX127X::setCodingRate4(int denominator) {
 
     int cr = denominator - 4;
 
-    writeRegister(REG_MODEM_CONFIG_1,
-                  (readRegister(REG_MODEM_CONFIG_1) & 0xf1) | (cr << 1));
+    writeRegister(REG_MODEM_CONFIG_1, (readRegister(REG_MODEM_CONFIG_1) & 0xf1) | (cr << 1));
 }
 
-void M5_SX127X::setPreambleLength(long length) {
+void M5_SX127X::setPreambleLength(long length)
+{
     writeRegister(REG_PREAMBLE_MSB, (uint8_t)(length >> 8));
     writeRegister(REG_PREAMBLE_LSB, (uint8_t)(length >> 0));
 }
 
-void M5_SX127X::setSyncWord(int sw) {
+void M5_SX127X::setSyncWord(int sw)
+{
     writeRegister(REG_SYNC_WORD, sw);
 }
 
-void M5_SX127X::enableCrc() {
+void M5_SX127X::enableCrc()
+{
     writeRegister(REG_MODEM_CONFIG_2, readRegister(REG_MODEM_CONFIG_2) | 0x04);
 }
 
-void M5_SX127X::disableCrc() {
+void M5_SX127X::disableCrc()
+{
     writeRegister(REG_MODEM_CONFIG_2, readRegister(REG_MODEM_CONFIG_2) & 0xfb);
 }
 
-void M5_SX127X::enableInvertIQ() {
+void M5_SX127X::enableInvertIQ()
+{
     writeRegister(REG_INVERTIQ, 0x66);
     writeRegister(REG_INVERTIQ2, 0x19);
 }
 
-void M5_SX127X::disableInvertIQ() {
+void M5_SX127X::disableInvertIQ()
+{
     writeRegister(REG_INVERTIQ, 0x27);
     writeRegister(REG_INVERTIQ2, 0x1d);
 }
 
-void M5_SX127X::enableLowDataRateOptimize() {
+void M5_SX127X::enableLowDataRateOptimize()
+{
     setLdoFlagForced(true);
 }
 
-void M5_SX127X::disableLowDataRateOptimize() {
+void M5_SX127X::disableLowDataRateOptimize()
+{
     setLdoFlagForced(false);
 }
 
-void M5_SX127X::setOCP(uint8_t mA) {
+void M5_SX127X::setOCP(uint8_t mA)
+{
     uint8_t ocpTrim = 27;
 
     if (mA <= 120) {
@@ -653,7 +681,8 @@ void M5_SX127X::setOCP(uint8_t mA) {
     writeRegister(REG_OCP, 0x20 | (0x1F & ocpTrim));
 }
 
-void M5_SX127X::setGain(uint8_t gain) {
+void M5_SX127X::setGain(uint8_t gain)
+{
     // check allowed range
     if (gain > 6) {
         gain = 6;
@@ -678,25 +707,30 @@ void M5_SX127X::setGain(uint8_t gain) {
     }
 }
 
-byte M5_SX127X::random() {
+byte M5_SX127X::random()
+{
     return readRegister(REG_RSSI_WIDEBAND);
 }
 
-void M5_SX127X::setPins(int ss, int reset, int dio0) {
+void M5_SX127X::setPins(int ss, int reset, int dio0)
+{
     _ss    = ss;
     _reset = reset;
     _dio0  = dio0;
 }
 
-void M5_SX127X::setSPI(SPIClass& spi) {
+void M5_SX127X::setSPI(SPIClass& spi)
+{
     _spi = &spi;
 }
 
-void M5_SX127X::setSPIFrequency(uint32_t frequency) {
+void M5_SX127X::setSPIFrequency(uint32_t frequency)
+{
     _spiSettings = SPISettings(frequency, MSBFIRST, SPI_MODE0);
 }
 
-void M5_SX127X::dumpRegisters(Stream& out) {
+void M5_SX127X::dumpRegisters(Stream& out)
+{
     for (int i = 0; i < 128; i++) {
         out.print("0x");
         out.print(i, HEX);
@@ -705,19 +739,22 @@ void M5_SX127X::dumpRegisters(Stream& out) {
     }
 }
 
-void M5_SX127X::explicitHeaderMode() {
+void M5_SX127X::explicitHeaderMode()
+{
     _implicitHeaderMode = 0;
 
     writeRegister(REG_MODEM_CONFIG_1, readRegister(REG_MODEM_CONFIG_1) & 0xfe);
 }
 
-void M5_SX127X::implicitHeaderMode() {
+void M5_SX127X::implicitHeaderMode()
+{
     _implicitHeaderMode = 1;
 
     writeRegister(REG_MODEM_CONFIG_1, readRegister(REG_MODEM_CONFIG_1) | 0x01);
 }
 
-void M5_SX127X::handleDio0Rise() {
+void M5_SX127X::handleDio0Rise()
+{
     int irqFlags = readRegister(REG_IRQ_FLAGS);
 
     // clear IRQ's
@@ -733,13 +770,10 @@ void M5_SX127X::handleDio0Rise() {
             _packetIndex = 0;
 
             // read packet length
-            int packetLength = _implicitHeaderMode
-                                   ? readRegister(REG_PAYLOAD_LENGTH)
-                                   : readRegister(REG_RX_NB_BYTES);
+            int packetLength = _implicitHeaderMode ? readRegister(REG_PAYLOAD_LENGTH) : readRegister(REG_RX_NB_BYTES);
 
             // set FIFO address to current RX address
-            writeRegister(REG_FIFO_ADDR_PTR,
-                          readRegister(REG_FIFO_RX_CURRENT_ADDR));
+            writeRegister(REG_FIFO_ADDR_PTR, readRegister(REG_FIFO_RX_CURRENT_ADDR));
 
             if (_onReceive) {
                 _onReceive(packetLength);
@@ -752,15 +786,18 @@ void M5_SX127X::handleDio0Rise() {
     }
 }
 
-uint8_t M5_SX127X::readRegister(uint8_t address) {
+uint8_t M5_SX127X::readRegister(uint8_t address)
+{
     return singleTransfer(address & 0x7f, 0x00);
 }
 
-void M5_SX127X::writeRegister(uint8_t address, uint8_t value) {
+void M5_SX127X::writeRegister(uint8_t address, uint8_t value)
+{
     singleTransfer(address | 0x80, value);
 }
 
-uint8_t M5_SX127X::singleTransfer(uint8_t address, uint8_t value) {
+uint8_t M5_SX127X::singleTransfer(uint8_t address, uint8_t value)
+{
     uint8_t response;
 
     _spi->beginTransaction(_spiSettings);
@@ -773,7 +810,8 @@ uint8_t M5_SX127X::singleTransfer(uint8_t address, uint8_t value) {
     return response;
 }
 
-ISR_PREFIX void M5_SX127X::onDio0Rise() {
+ISR_PREFIX void M5_SX127X::onDio0Rise()
+{
     LoRa.handleDio0Rise();
 }
 

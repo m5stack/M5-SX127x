@@ -18,7 +18,7 @@
 #define PA_OUTPUT_PA_BOOST_PIN 1
 
 class M5_SX127X : public Stream {
-   public:
+public:
     M5_SX127X();
 
     int begin(long frequency);
@@ -76,24 +76,24 @@ class M5_SX127X : public Stream {
     void setGain(uint8_t gain);  // Set LNA gain
 
     // deprecated
-    void crc() {
+    void crc()
+    {
         enableCrc();
     }
-    void noCrc() {
+    void noCrc()
+    {
         disableCrc();
     }
 
     byte random();
 
-    void setPins(int ss    = LORA_DEFAULT_SS_PIN,
-                 int reset = LORA_DEFAULT_RESET_PIN,
-                 int dio0  = LORA_DEFAULT_DIO0_PIN);
+    void setPins(int ss = LORA_DEFAULT_SS_PIN, int reset = LORA_DEFAULT_RESET_PIN, int dio0 = LORA_DEFAULT_DIO0_PIN);
     void setSPI(SPIClass& spi);
     void setSPIFrequency(uint32_t frequency);
 
     void dumpRegisters(Stream& out);
 
-   private:
+private:
     void explicitHeaderMode();
     void implicitHeaderMode();
 
@@ -112,7 +112,7 @@ class M5_SX127X : public Stream {
 
     static void onDio0Rise();
 
-   private:
+private:
     SPISettings _spiSettings;
     SPIClass* _spi;
     int _ss;

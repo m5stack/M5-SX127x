@@ -25,7 +25,8 @@
 void onCadDone(boolean signalDetected);
 void onReceive(int packetSize);
 
-void setup() {
+void setup()
+{
     Serial.begin(115200);
     Serial.println("LoRa Receiver Callback");
     SPI.begin(LORA_SCLK, LORA_MISO, LORA_MOSI, -1);  // SCK, MISO, MOSI, SS
@@ -48,11 +49,13 @@ void setup() {
     LoRa.channelActivityDetection();
 }
 
-void loop() {
+void loop()
+{
     // do nothing
 }
 
-void onCadDone(boolean signalDetected) {
+void onCadDone(boolean signalDetected)
+{
     // detect preamble
     if (signalDetected) {
         Serial.println("Signal detected");
@@ -64,7 +67,8 @@ void onCadDone(boolean signalDetected) {
     }
 }
 
-void onReceive(int packetSize) {
+void onReceive(int packetSize)
+{
     // received a packet
     Serial.print("Received packet '");
 

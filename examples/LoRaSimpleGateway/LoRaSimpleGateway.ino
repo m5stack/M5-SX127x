@@ -56,7 +56,8 @@ void onReceive(int packetSize);
 void onTxDone();
 boolean runEvery(unsigned long interval);
 
-void setup() {
+void setup()
+{
     Serial.begin(115200);                            // initialize serial
     SPI.begin(LORA_SCLK, LORA_MISO, LORA_MOSI, -1);  // SCK, MISO, MOSI, SS
     LoRa.setSPI(&SPI);
@@ -83,7 +84,8 @@ void setup() {
     LoRa_rxMode();
 }
 
-void loop() {
+void loop()
+{
     if (runEvery(5000)) {  // repeat every 5000 millis
 
         String message = "HeLoRa World! ";
@@ -96,24 +98,28 @@ void loop() {
     }
 }
 
-void LoRa_rxMode() {
+void LoRa_rxMode()
+{
     LoRa.disableInvertIQ();  // normal mode
     LoRa.receive();          // set receive mode
 }
 
-void LoRa_txMode() {
+void LoRa_txMode()
+{
     LoRa.idle();            // set standby mode
     LoRa.enableInvertIQ();  // active invert I and Q signals
 }
 
-void LoRa_sendMessage(String message) {
+void LoRa_sendMessage(String message)
+{
     LoRa_txMode();         // set tx mode
     LoRa.beginPacket();    // start packet
     LoRa.print(message);   // add payload
     LoRa.endPacket(true);  // finish packet and send it
 }
 
-void onReceive(int packetSize) {
+void onReceive(int packetSize)
+{
     String message = "";
 
     while (LoRa.available()) {
@@ -124,12 +130,14 @@ void onReceive(int packetSize) {
     Serial.println(message);
 }
 
-void onTxDone() {
+void onTxDone()
+{
     Serial.println("TxDone");
     LoRa_rxMode();
 }
 
-boolean runEvery(unsigned long interval) {
+boolean runEvery(unsigned long interval)
+{
     static unsigned long previousMillis = 0;
     unsigned long currentMillis         = millis();
     if (currentMillis - previousMillis >= interval) {
