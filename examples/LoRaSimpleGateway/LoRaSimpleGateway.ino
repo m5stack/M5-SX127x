@@ -19,7 +19,7 @@
   and a Node never receive message from another Node.
   Only Gateway to Node and vice versa.
 
-  This code receives messages and sends a message every second.
+  Receive only by default. With TX enabled, the gateway sends every five seconds.
 
   InvertIQ function basically invert the LoRa I and Q signals.
 
@@ -42,12 +42,16 @@
 #define LORA_MOSI 23
 #define LORA_SCLK 18
 
-// LoRa Parameters Config
-// #define LORA_FREQ     433E6
-#define LORA_FREQ     868E6
+// Match the frequency to your module.
+// #define LORA_FREQ 433E6  // M005 / M005-V11
+#define LORA_FREQ     868E6  // M029 / M029-V11
 #define LORA_SF       12
 #define LORA_BW       125E3
-#define LORA_TX_POWER 17
+#define LORA_TX_POWER 17  // dBm
+
+// Check local channel, antenna, power and airtime limits before enabling TX.
+// This sketch does not enforce a duty cycle or perform listen-before-talk.
+constexpr bool kEnableTx = false;
 
 void LoRa_rxMode();
 void LoRa_txMode();
@@ -75,7 +79,7 @@ void setup()
     Serial.println();
     Serial.println("LoRa Simple Gateway");
     Serial.println("Only receive messages from nodes");
-    Serial.println("Tx: invertIQ enable");
+    Serial.println(kEnableTx ? "Tx: invertIQ enable" : "TX disabled (receive only)");
     Serial.println("Rx: invertIQ disable");
     Serial.println();
 
@@ -86,7 +90,7 @@ void setup()
 
 void loop()
 {
-    if (runEvery(5000)) {  // repeat every 5000 millis
+    if (kEnableTx && runEvery(5000)) {  // repeat every 5000 millis
 
         String message = "HeLoRa World! ";
         message += "I'm a Gateway! ";

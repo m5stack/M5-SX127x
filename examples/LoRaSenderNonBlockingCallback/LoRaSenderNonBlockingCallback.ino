@@ -15,12 +15,16 @@
 #define LORA_MOSI 23
 #define LORA_SCLK 18
 
-// LoRa Parameters Config
-// #define LORA_FREQ     433E6
-#define LORA_FREQ     868E6
+// Match the frequency to your module.
+// #define LORA_FREQ 433E6  // M005 / M005-V11
+#define LORA_FREQ     868E6  // M029 / M029-V11
 #define LORA_SF       12
 #define LORA_BW       125E3
-#define LORA_TX_POWER 17
+#define LORA_TX_POWER 17  // dBm
+
+// Check local channel, antenna, power and airtime limits before enabling TX.
+// This sketch does not enforce a duty cycle or perform listen-before-talk.
+constexpr bool kEnableTx = false;
 
 int counter = 0;
 
@@ -32,6 +36,11 @@ void setup()
     Serial.begin(115200);
 
     Serial.println("LoRa Sender non-blocking Callback");
+    if (!kEnableTx) {
+        Serial.println("TX disabled. Check local limits before setting kEnableTx to true.");
+        return;
+    }
+
     SPI.begin(LORA_SCLK, LORA_MISO, LORA_MOSI, -1);  // SCK, MISO, MOSI, SS
     LoRa.setSPI(&SPI);
     LoRa.setPins(CS_PIN, RST_PIN, IRQ_PIN);  // set CS, reset, IRQ pin
@@ -49,6 +58,11 @@ void setup()
 
 void loop()
 {
+    if (!kEnableTx) {
+        delay(1000);
+        return;
+    }
+
     if (runEvery(5000)) {  // repeat every 5000 millis
 
         Serial.print("Sending packet non-blocking: ");

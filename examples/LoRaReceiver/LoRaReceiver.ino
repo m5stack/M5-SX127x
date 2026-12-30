@@ -15,12 +15,12 @@
 #define LORA_MOSI 23
 #define LORA_SCLK 18
 
-// LoRa Parameters Config
-// #define LORA_FREQ     433E6
-#define LORA_FREQ     868E6
+// Match the frequency to your module and check local frequency restrictions.
+// #define LORA_FREQ 433E6  // M005 / M005-V11
+#define LORA_FREQ     868E6  // M029 / M029-V11
 #define LORA_SF       12
 #define LORA_BW       125E3
-#define LORA_TX_POWER 17
+#define LORA_TX_POWER 17  // dBm
 
 void setup()
 {

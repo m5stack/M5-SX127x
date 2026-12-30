@@ -7,8 +7,8 @@
 /*
   LoRa Duplex communication with Spreading Factor
 
-  Sends a message every half second, and polls continually
-  for new incoming messages. Sets the LoRa radio's spreading factor.
+  Polls for messages and optionally sends periodic packets.
+  Both radios must use the same spreading factor.
 
   Spreading factor affects how far apart the radio's transmissions
   are, across the available bandwidth. Radios with different spreading
@@ -36,12 +36,16 @@
 #define LORA_MOSI 23
 #define LORA_SCLK 18
 
-// LoRa Parameters Config
-// #define LORA_FREQ     433E6
-#define LORA_FREQ     868E6
+// Match the frequency to your module.
+// #define LORA_FREQ 433E6  // M005 / M005-V11
+#define LORA_FREQ     868E6  // M029 / M029-V11
 #define LORA_SF       12
 #define LORA_BW       125E3
-#define LORA_TX_POWER 17
+#define LORA_TX_POWER 17  // dBm
+
+// Check local channel, antenna, power and airtime limits before enabling TX.
+// This sketch does not enforce a duty cycle or perform listen-before-talk.
+constexpr bool kEnableTx = false;
 
 byte msgCount     = 0;     // count of outgoing messages
 int interval      = 2000;  // interval between sends
@@ -67,18 +71,18 @@ void setup()
     LoRa.setTxPower(LORA_TX_POWER);
     LoRa.setSignalBandwidth(LORA_BW);
     LoRa.setSpreadingFactor(LORA_SF);
-    Serial.println("LoRa init succeeded.");
+    Serial.println(kEnableTx ? "LoRa TX/RX enabled." : "LoRa receive only (TX disabled).");
 }
 
 void loop()
 {
-    if (millis() - lastSendTime > interval) {
+    if (kEnableTx && millis() - lastSendTime > interval) {
         String message = "HeLoRa World! ";  // send a message
         message += msgCount;
         sendMessage(message);
         Serial.println("Sending " + message);
         lastSendTime = millis();             // timestamp the message
-        interval     = random(2000) + 1000;  // 2-3 seconds
+        interval     = random(2000) + 1000;  // 1 to 3 seconds
         msgCount++;
     }
 
